@@ -58,6 +58,7 @@ FULLWIDTH_SYSTEM_TEXT = {
     0x1800,  # [name] left.
     0x1eec,  # casino, short on Macca (あら　£が　足りないわ; follows γ marker)
     0x1f0c,  # casino code entry prompt (コードを入力せよ：; follows ζ marker)
+    0x1f20,  # casino coin counter label (ＣＯＩＮ：; follows ζ marker)
     0x2308,  # church/shop leave option (drawn by the object compositor)
     0x3f78,  # shop comparison: Strength (appended to a composed text stream)
     0x3f80,  # shop comparison: Intelligence
@@ -224,6 +225,7 @@ SYS = {
     0x2308: (12, "Exit"),                 # 店を出る (leave shop)
     0x1eec: (24, "Oh, you're short on ћ."),  # あら　ћが　足りないわ (not enough Macca)
     0x1f0c: (20, "Code:"),                # コードを入力せよ：
+    0x1f20: (16, "Coin:"),                # ＣＯＩＮ：
 
     # The shop comparison panel requests these through the message append
     # router, not either marker-aware screen printer, so they must stay

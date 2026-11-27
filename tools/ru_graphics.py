@@ -65,13 +65,20 @@ def _write_rect(packa, pix, width, rect, rows, bpp=4):
                 packa[o] = (packa[o] & 0xF0) | v
 
 
-def _find(packa, signature, name):
+def _find(packa, signature, name, orig_sha=None, pix_size=0):
     sig = bytes.fromhex(signature)
     hits = []
     i = packa.find(sig)
     while i >= 0:
         hits.append(i)
         i = packa.find(sig, i + 1)
+    if len(hits) > 1 and orig_sha and pix_size:
+        matched = [
+            h for h in hits
+            if _sha(bytes(packa[h + len(sig):h + len(sig) + pix_size])) == orig_sha
+        ]
+        if len(matched) == 1:
+            return matched[0]
     if len(hits) != 1:
         raise SystemExit(f"RU graphics: texture '{name}' found {len(hits)} times in PACKA (need 1)")
     return hits[0]
@@ -85,11 +92,12 @@ def apply(packa, exe, data_path=DATA, log=print):
     report = {}
     for atlas in data["atlases"]:
         name = atlas["name"]
-        off = _find(packa, atlas["signature"], name)
-        pix = off + len(bytes.fromhex(atlas["signature"]))
+        sig_len = len(bytes.fromhex(atlas["signature"]))
         width, height = atlas["width"], atlas["height"]
         bpp = atlas.get("bpp", 4)
         size = width * height * bpp // 8
+        off = _find(packa, atlas["signature"], name, atlas["pixels_sha256_original"], size)
+        pix = off + sig_len
         if _sha(bytes(packa[pix:pix + size])) != atlas["pixels_sha256_original"]:
             raise SystemExit(f"RU graphics: texture '{name}' at PACKA 0x{off:x} is not stock")
         for p in atlas["patches"]:
